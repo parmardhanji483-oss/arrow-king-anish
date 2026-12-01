@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Arrow King Anish - Free Arrow Puzzle Game</title>
+<meta name="description" content="Arrow King Anish: a free brain puzzle game. Tap the arrows and slide them out of the grid. Find the free path, use hints, clear heart, star and circle shaped levels.">
+<meta name="theme-color" content="#1e7bff">
+<style>
+:root{--blue:#1e7bff;--blue2:#0a4fd6;--gold:#ffc93c;--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:var(--font);color:#fff;background:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.layer{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+.blue{background:radial-gradient(ellipse at 30% 20%,#4db3ff 0%,#1e7bff 45%,#0a3fb8 100%)}
+.blue::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.09) 0 8deg,rgba(255,255,255,0) 8deg 16deg);pointer-events:none}
+.layer>*{position:relative}
+.crown{font-size:3.4rem;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3));animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+h1{margin:0;font-size:clamp(2.4rem,11vw,3.6rem);line-height:.95;font-weight:900;letter-spacing:.01em;text-shadow:0 4px 0 rgba(0,40,140,.55),0 8px 22px rgba(0,0,0,.3)}
+h1 small{display:block;font-size:.62em;color:var(--gold);margin-top:4px;letter-spacing:.12em}
+.sub{margin:0;opacity:.9;font-weight:600}
+button.b{font-family:var(--font);font-weight:800;font-size:1.05rem;color:#0a3fb8;background:#fff;border:0;border-radius:16px;padding:14px 26px;min-width:210px;box-shadow:0 5px 0 rgba(0,40,140,.45),0 10px 20px rgba(0,0,0,.2);cursor:pointer;transition:transform .08s}
+button.b:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,40,140,.45)}
+button.b.g{background:var(--gold);color:#4a3000}button.b.p{background:#0a3fb8;color:#fff}button.b.w{background:#25d366;color:#04361a}
+button.b.s{min-width:0;padding:10px 16px;font-size:.85rem}
+.stat{font-weight:800;color:var(--gold)}
+.panel{background:rgba(255,255,255,.96);color:#0b2150;border-radius:20px;padding:16px;width:min(100%,420px);max-height:84vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:left}
+.panel h2{margin:0 0 8px;text-align:center;font-size:1.2rem}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-top:1px solid #e1e8f5}
+.sw{width:54px;height:40px;border-radius:10px;border:3px solid;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem;flex:none}
+.row b{display:block}.row small{color:#5b6b8c}
+button.m{font-family:var(--font);font-weight:800;font-size:.8rem;border:0;border-radius:10px;padding:9px 14px;background:var(--blue);color:#fff;min-width:88px;cursor:pointer}
+button.m:disabled{background:#c7d3ea;color:#7183a8}
+.seg{display:flex;gap:6px}.seg button{font-family:var(--font);font-weight:800;border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:10px;padding:7px 12px;cursor:pointer}.seg button.on{background:var(--blue);color:#fff}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#hud>*{pointer-events:auto}
+.ic{width:44px;height:44px;border-radius:14px;border:0;background:rgba(30,123,255,.12);color:var(--blue);font-size:1.25rem;font-weight:900;cursor:pointer;font-family:var(--font)}
+#lvl{color:#0b2150;font-weight:900;font-size:1.05rem;text-align:center;line-height:1.1}#lvl small{display:block;font-weight:700;font-size:.66rem;opacity:.65}
+#hearts{font-size:1.3rem;letter-spacing:2px;min-width:80px;text-align:right}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center}
+#bar button{font-family:var(--font);font-weight:800;border:0;border-radius:16px;padding:13px 20px;font-size:.95rem;background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue2);cursor:pointer}
+#bar button:active{transform:translateY(2px)}#bar button:disabled{opacity:.45}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(10,40,100,.92);color:#fff;padding:9px 16px;border-radius:12px;font-weight:700;font-size:.85rem;z-index:9}
+.big{font-size:2.2rem;font-weight:900;text-shadow:0 3px 0 rgba(0,40,140,.5);margin:0}
+.stars{font-size:2.6rem;letter-spacing:6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:5}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" hidden>
+  <button class="ic" id="h-menu" aria-label="Menu">&#9776;</button>
+  <div id="lvl">LEVEL 1<small id="left">0 left</small></div>
+  <div id="hearts"></div>
+</div>
+<div id="bar" hidden><button id="b-hint">&#128161; HINT <span id="hn">3</span></button><button id="b-re">&#8635; RESTART</button></div>
+
+<div class="layer blue" id="menu">
+  <div class="crown">&#128081;</div>
+  <h1>ARROW KING<small>ANISH</small></h1>
+  <p class="sub">Tap the arrows. Find the free path.</p>
+  <div class="stat">LEVEL <span id="m-lvl">1</span> &nbsp;|&nbsp; COINS <span id="m-coins">0</span></div>
+  <button class="b g" id="play">&#9654; PLAY</button>
+  <button class="b" id="themes">THEMES</button>
+  <button class="b s" id="settings">SETTINGS</button>
+  <a href="#" id="how" style="color:#fff;font-weight:700;opacity:.9">How to play?</a>
+</div>
+
+<div class="layer blue" id="themep" hidden>
+  <div class="panel"><h2>THEMES</h2><div id="t-coins" style="text-align:center;font-weight:800;color:#b07a00"></div><div id="t-list"></div><div style="text-align:center;margin-top:12px"><button class="b p s" id="t-back">BACK</button></div></div>
+</div>
+
+<div class="layer blue" id="setp" hidden>
+  <div class="panel"><h2>SETTINGS</h2>
+    <div class="row"><b>Sound</b><div class="seg" id="s-snd"><button data-v="on">ON</button><button data-v="off">OFF</button></div></div>
+    <div class="row"><b>Vibration</b><div class="seg" id="s-vib"><button data-v="on">ON</button><button data-v="off">OFF</button></div></div>
+    <div class="row"><div><b>Reset progress</b><small>Back to level 1</small></div><button class="m" id="s-reset">RESET</button></div>
+    <div style="text-align:center;margin-top:12px"><button class="b p s" id="s-back">BACK</button></div>
+  </div>
+</div>
+
+<div class="layer blue" id="howp" hidden>
+  <div class="panel" style="line-height:1.5;font-size:.9rem"><h2>HOW TO PLAY</h2>
+    <b>1.</b> Every line is an arrow. The arrow head shows where it will slide.<br>
+    <b>2.</b> Tap an arrow. If its path ahead is empty, it slides out of the grid.<br>
+    <b>3.</b> If another arrow is in the way, it is a mistake and you lose a heart.<br>
+    <b>4.</b> Clear every arrow to finish the level. Fewer mistakes = more stars.<br>
+    <b>5.</b> Stuck? Use a HINT. Spend coins in THEMES.
+    <div style="text-align:center;margin-top:12px"><button class="b p s" id="how-ok">GOT IT</button></div>
+  </div>
+</div>
+
+<div class="layer blue" id="win" hidden>
+  <p class="big">Level Completed!</p>
+  <div class="stars" id="w-stars"></div>
+  <div class="stat" id="w-coins"></div>
+  <button class="b g" id="w-next">NEXT LEVEL &#9654;</button>
+  <button class="b w s" id="w-share">SHARE ON WHATSAPP</button>
+  <button class="b s" id="w-menu">MENU</button>
+</div>
+
+<div class="layer" id="lose" hidden style="background:rgba(8,20,60,.82)">
+  <p class="big">Out of hearts!</p>
+  <p class="sub">Think before you tap. You can do it.</p>
+  <button class="b g" id="l-retry">TRY AGAIN</button>
+  <button class="b s" id="l-menu">MENU</button>
+</div>
+<canvas id="conf" hidden></canvas>
+<div id="toast" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); };
+  var canvas = $("c"), ctx = canvas.getContext("2d"), cf = $("conf"), cx2 = cf.getContext("2d");
+  var save = { level: 1, coins: 0, theme: 0, owned: [0], mute: false, vib: true };
+  try { var sv = JSON.parse(localStorage.getItem("aka_save")); if (sv && typeof sv === "object") for (var k in sv) save[k] = sv[k]; } catch (e) {}
+  function persist() { try { localStorage.setItem("aka_save", JSON.stringify(save)); } catch (e) {} }
+  var THEMES = [
+    { n: "Classic", bg: "#ffffff", line: "#12131a", dot: "#e4e7ee", acc: "#1e7bff", cost: 0 },
+    { n: "Midnight", bg: "#0f1630", line: "#e8eeff", dot: "#1d2650", acc: "#4cc3ff", cost: 100 },
+    { n: "Ocean", bg: "#e8f5ff", line: "#0a3d91", dot: "#cfe3f5", acc: "#ff7a3d", cost: 200 },
+    { n: "Royal", bg: "#fff4d6", line: "#4b2a7a", dot: "#efdcae", acc: "#d4a017", cost: 300 },
+    { n: "Neon", bg: "#05060f", line: "#2de2e6", dot: "#141a33", acc: "#ff2e88", cost: 500 }
+  ];
+  function TH() { return THEMES[save.theme] || THEMES[0]; }
+
+  // ---------- audio ----------
+  var AC = null, master = null;
+  function initAudio() { if (AC) { if (AC.state === "suspended") AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination); } catch (e) {} }
+  function tone(f, t0, len, type, vol, f2) { if (!AC || save.mute) return; var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + t0; o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.3, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(master); o.start(t); o.stop(t + len + 0.02); }
+  function sfx(n) {
+    if (n === "go") { tone(500, 0, 0.18, "triangle", 0.25, 1400); }
+    else if (n === "bad") { tone(160, 0, 0.25, "square", 0.22, 90); tone(120, 0.08, 0.25, "square", 0.18, 70); }
+    else if (n === "win") { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, i * 0.1, 0.3, "triangle", 0.28); }); }
+    else if (n === "lose") { [392, 330, 262, 196].forEach(function (f, i) { tone(f, i * 0.16, 0.3, "sawtooth", 0.16); }); }
+    else if (n === "hint") { tone(880, 0, 0.12, "sine", 0.2); tone(1320, 0.1, 0.18, "sine", 0.2); }
+    else if (n === "pick") { tone(700, 0, 0.1, "triangle", 0.2); tone(1050, 0.08, 0.14, "triangle", 0.2); }
+  }
+  function vib(ms) { if (save.vib && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
+  function toast(t) { var el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2200); }
+
+  // ---------- level generation ----------
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var SHAPES = [
+    function () { return true; },
+    function (x, y) { return Math.abs(x) + Math.abs(y) <= 1.05; },
+    function (x, y) { return x * x + y * y <= 1.02; },
+    function (x, y) { var X = x * 1.3, Y = -y * 1.25 + 0.2, a = X * X + Y * Y - 1; return a * a * a - X * X * Y * Y * Y <= 0; },
+    function (x, y) { return Math.abs(x) < 0.38 || Math.abs(y) < 0.38; },
+    function (x, y) { var r = Math.sqrt(x * x + y * y), a = Math.atan2(y, x) + Math.PI / 2; return r <= 0.6 + 0.42 * Math.cos(5 * a); }
+  ];
+  var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  var G = null;
+  function gen(L) {
+    var rnd = mulberry(L * 7919 + 13), ri = function (a, b) { return a + Math.floor(rnd() * (b - a + 1)); };
+    var si = (L - 1) % 6, g = Math.min(16, 5 + Math.floor((L - 1) * 0.5) + (si >= 3 ? 3 : (si > 0 ? 1 : 0))), maxLen = Math.min(18, 8 + Math.floor(L / 2.5));
+    var mask = new Uint8Array(g * g), occ = new Int16Array(g * g).fill(-1), cells = [], arrows = [], i, c, r;
+    for (r = 0; r < g; r++) for (c = 0; c < g; c++) { if (SHAPES[si]((c + 0.5) / g * 2 - 1, (r + 0.5) / g * 2 - 1)) { mask[r * g + c] = 1; cells.push([c, r]); } }
+    for (i = cells.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
+    function rayFree(hc, hr, dx, dy, self) { var c2 = hc + dx, r2 = hr + dy; while (c2 >= 0 && c2 < g && r2 >= 0 && r2 < g) { if (occ[r2 * g + c2] >= 0 || self[r2 * g + c2]) return false; c2 += dx; r2 += dy; } return true; }
+    for (var ci = 0; ci < cells.length; ci++) {
+      var c0 = cells[ci][0], r0 = cells[ci][1]; if (occ[r0 * g + c0] >= 0) continue; var placed = false;
+      for (var at = 0; at < 40 && !placed; at++) {
+        var maxL = at < 30 ? ri(4, maxLen) : (at < 38 ? 2 : 1), path = [[c0, r0]], self = {}; self[r0 * g + c0] = 1; var last = ri(0, 3);
+        while (path.length < maxL) {
+          var cur = path[path.length - 1], opts = [];
+          for (var d = 0; d < 4; d++) { var nc = cur[0] + DIRS[d][0], nr = cur[1] + DIRS[d][1]; if (nc < 0 || nc >= g || nr < 0 || nr >= g) continue; var id = nr * g + nc; if (!mask[id] || occ[id] >= 0 || self[id]) continue; opts.push(d); }
+          if (!opts.length) break; var dd = (opts.indexOf(last) >= 0 && rnd() < 0.62) ? last : opts[Math.floor(rnd() * opts.length)]; last = dd; var p2 = [cur[0] + DIRS[dd][0], cur[1] + DIRS[dd][1]]; path.push(p2); self[p2[1] * g + p2[0]] = 1;
+        }
+        var tries = path.length === 1 ? [[path, 0], [path, 1], [path, 2], [path, 3]] : [[path, -1], [path.slice().reverse(), -1]];
+        for (var tt = 0; tt < tries.length && !placed; tt++) {
+          var pp = tries[tt][0], head = pp[pp.length - 1], dir;
+          if (pp.length === 1) dir = DIRS[tries[tt][1]]; else { var pr = pp[pp.length - 2]; dir = [head[0] - pr[0], head[1] - pr[1]]; }
+          if (rayFree(head[0], head[1], dir[0], dir[1], self)) { var idx = arrows.length; arrows.push({ pts: pp, dir: dir, st: "idle", shift: 0, v: 0, shake: 0, flash: 0 }); pp.forEach(function (q) { occ[q[1] * g + q[0]] = idx; }); placed = true; }
+        }
+      }
+    }
+    arrows.forEach(function (a) { var n = a.pts.length, h = a.pts[n - 1], dx = a.dir[0], dy = a.dir[1], dist = 0, c3 = h[0] + dx, r3 = h[1] + dy; while (c3 >= 0 && c3 < g && r3 >= 0 && r3 < g) { dist++; c3 += dx; r3 += dy; } a.dist = dist; var P = a.pts.map(function (q) { return [q[0], q[1]]; }), E = dist + n + 3; for (var e = 1; e <= E; e++) P.push([h[0] + dx * e, h[1] + dy * e]); a.P = P; a.max = n + dist + 1; });
+    return { g: g, mask: mask, occ: occ, arrows: arrows, L: L };
+  }
+
+  // ---------- state ----------
+  var state = "menu", hearts = 3, mistakes = 0, hints = 3, hintA = null, hintT = 0, W = 0, H = 0, dpr = 1, cs = 20, ox = 0, oy = 0, tG = 0, conf = [], blockT = 0, blocker = null;
+  function layout() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; cf.width = W * dpr; cf.height = H * dpr;
+    if (G) { var top = 78, bot = 86, aw = W - 20, ah = H - top - bot; cs = Math.max(8, Math.min(aw / G.g, ah / G.g, 60)); ox = (W - cs * G.g) / 2; oy = top + (ah - cs * G.g) / 2; }
+  }
+  addEventListener("resize", layout);
+  function remaining() { var n = 0; if (G) G.arrows.forEach(function (a) { if (a.st !== "gone") n++; }); return n; }
+  function drawHearts() { var s = ""; for (var i = 0; i < 3; i++) s += i < hearts ? "❤️" : "🤍"; $("hearts").textContent = s; }
+  function updHud() { $("lvl").firstChild.nodeValue = "LEVEL " + (G ? G.L : save.level); $("left").textContent = remaining() + " left"; $("hn").textContent = hints; $("b-hint").disabled = hints <= 0; drawHearts(); }
+  function startLevel(L) { G = gen(L); hearts = 3; mistakes = 0; hints = 3; hintA = null; blocker = null; layout(); state = "play"; ["menu", "themep", "setp", "howp", "win", "lose"].forEach(function (i) { $(i).hidden = true; }); cf.hidden = true; $("hud").hidden = false; $("bar").hidden = false; updHud(); }
+  function showMenu() { state = "menu"; ["themep", "setp", "howp", "win", "lose", "hud", "bar"].forEach(function (i) { $(i).hidden = true; }); cf.hidden = true; $("menu").hidden = false; $("m-lvl").textContent = save.level; $("m-coins").textContent = save.coins; if (!G) { G = gen(save.level); layout(); } }
+
+  // ---------- input ----------
+  function distSeg(px, py, a, b) { var vx = b[0] - a[0], vy = b[1] - a[1], wx = px - a[0], wy = py - a[1], t = (vx * wx + vy * wy) / (vx * vx + vy * vy || 1); t = Math.max(0, Math.min(1, t)); var dx = px - (a[0] + vx * t), dy = py - (a[1] + vy * t); return Math.sqrt(dx * dx + dy * dy); }
+  function rayBlocker(a) { var n = a.pts.length, h = a.pts[n - 1], c = h[0] + a.dir[0], r = h[1] + a.dir[1]; while (c >= 0 && c < G.g && r >= 0 && r < G.g) { for (var i = 0; i < G.arrows.length; i++) { var b = G.arrows[i]; if (b === a || b.st === "gone" || b.st === "moving") continue; for (var k = 0; k < b.pts.length; k++) if (b.pts[k][0] === c && b.pts[k][1] === r) return b; } c += a.dir[0]; r += a.dir[1]; } return null; }
+  canvas.addEventListener("pointerdown", function (e) {
+    initAudio(); if (state !== "play") return; e.preventDefault();
+    var gx = (e.clientX - ox) / cs - 0.5, gy = (e.clientY - oy) / cs - 0.5, best = null, bd = 0.62;
+    G.arrows.forEach(function (a) { if (a.st !== "idle") return; for (var k = 0; k < a.pts.length - 1; k++) { var d = distSeg(gx, gy, a.pts[k], a.pts[k + 1]); if (d < bd) { bd = d; best = a; } } if (a.pts.length === 1) { var d1 = Math.hypot(gx - a.pts[0][0], gy - a.pts[0][1]); if (d1 < bd) { bd = d1; best = a; } } });
+    if (!best) return; var b = rayBlocker(best);
+    if (!b) { best.st = "moving"; best.v = 4; hintA = null; sfx("go"); vib(12); }
+    else { best.shake = 0.35; blocker = b; blockT = 0.7; mistakes++; hearts--; sfx("bad"); vib(60); drawHearts(); if (hearts <= 0) { state = "lost"; setTimeout(function () { if (state === "lost") { sfx("lose"); $("lose").hidden = false; $("bar").hidden = true; } }, 600); } }
+  });
+
+  // ---------- win ----------
+  function win() {
+    state = "won"; var stars = mistakes === 0 ? 3 : (mistakes === 1 ? 2 : 1), coins = 10 + stars * 5; save.coins += coins; save.level = G.L + 1; persist();
+    $("w-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars); $("w-stars").style.color = "#ffd23c"; $("w-coins").textContent = "+" + coins + " COINS  |  TOTAL " + save.coins;
+    setTimeout(function () { $("win").hidden = false; $("hud").hidden = true; $("bar").hidden = true; cf.hidden = false; sfx("win"); vib([40, 40, 80]); conf = []; for (var i = 0; i < 90; i++) conf.push({ x: Math.random() * W, y: -Math.random() * H * 0.6, vx: (Math.random() - 0.5) * 80, vy: 120 + Math.random() * 200, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 10, c: ["#ffd23c", "#ff4d6d", "#7dff6a", "#ffffff", "#3dd6ff"][i % 5], s: 5 + Math.random() * 6 }); }, 350);
+  }
+
+  // ---------- render ----------
+  function ptAt(P, a) { var i = Math.floor(a), f = a - i; if (i < 0) return P[0]; if (i >= P.length - 1) return P[P.length - 1]; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f]; }
+  function drawArrow(a, col, lw, alpha) {
+    var n = a.pts.length, pts = [], P = a.P, s = a.shift;
+    if (a.st === "moving") { pts.push(ptAt(P, s)); for (var j = Math.floor(s) + 1; j < s + n - 1; j++) pts.push(P[j]); pts.push(ptAt(P, s + n - 1)); } else pts = a.pts;
+    var sx = 0; if (a.shake > 0) sx = Math.sin(a.shake * 60) * cs * 0.12 * (a.shake / 0.35);
+    ctx.save(); ctx.translate(sx, 0); ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    var m = pts.length; function X(p) { return ox + (p[0] + 0.5) * cs; } function Y(p) { return oy + (p[1] + 0.5) * cs; }
+    if (m > 1) { ctx.beginPath(); ctx.moveTo(X(pts[0]), Y(pts[0])); for (var q = 1; q < m; q++) ctx.lineTo(X(pts[q]), Y(pts[q])); ctx.stroke(); }
+    var h = pts[m - 1], hx = X(h), hy = Y(h), dx = a.dir[0], dy = a.dir[1], sz = cs * 0.36; ctx.beginPath(); ctx.moveTo(hx + dx * sz * 0.9, hy + dy * sz * 0.9); ctx.lineTo(hx - dx * sz * 0.35 + dy * sz * 0.75, hy - dy * sz * 0.35 + dx * sz * 0.75); ctx.lineTo(hx - dx * sz * 0.35 - dy * sz * 0.75, hy - dy * sz * 0.35 - dx * sz * 0.75); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function render(dt) {
+    var t = TH(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
+    if (!G) return;
+    ctx.fillStyle = t.dot; var dr = Math.max(1, cs * 0.045); for (var r = 0; r < G.g; r++) for (var c = 0; c < G.g; c++) if (G.mask[r * G.g + c]) { ctx.beginPath(); ctx.arc(ox + (c + 0.5) * cs, oy + (r + 0.5) * cs, dr, 0, 6.2832); ctx.fill(); }
+    var lw = Math.max(1.6, cs * 0.13);
+    G.arrows.forEach(function (a) {
+      if (a.st === "gone") return; var alpha = 1;
+      if (a.st === "moving") { alpha = Math.max(0, 1 - Math.max(0, a.shift - a.dist * 0.6) / (a.max * 0.6 + 2)); }
+      var col = t.line; if (a === blocker && blockT > 0) col = "#ff3b4e";
+      if (a === hintA) { var pl = 0.5 + 0.5 * Math.sin(tG * 8); ctx.save(); ctx.shadowColor = t.acc; ctx.shadowBlur = cs * (0.4 + 0.5 * pl); drawArrow(a, t.acc, lw * 1.5, 1); ctx.restore(); return; }
+      drawArrow(a, col, lw, alpha);
+    });
+  }
+  function update(dt) {
+    tG += dt; if (blockT > 0) blockT -= dt; if (hintA) { hintT -= dt; if (hintT <= 0) hintA = null; }
+    if (!G) return;
+    G.arrows.forEach(function (a) { if (a.shake > 0) a.shake = Math.max(0, a.shake - dt); if (a.st === "moving") { a.v = Math.min(34, a.v + dt * 60); a.shift += a.v * dt; if (a.shift >= a.max) { a.st = "gone"; updHud(); if (state === "play" && remaining() === 0) win(); } } });
+    if (state === "play" && ((tG * 10) | 0) % 3 === 0) $("left").textContent = remaining() + " left";
+  }
+  function drawConf(dt) { cx2.setTransform(dpr, 0, 0, dpr, 0, 0); cx2.clearRect(0, 0, W, H); conf.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; } cx2.save(); cx2.translate(p.x, p.y); cx2.rotate(p.r); cx2.fillStyle = p.c; cx2.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx2.restore(); }); }
+  var last = 0; function frame(ts) { var dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts; update(dt); render(dt); if (!cf.hidden) drawConf(dt); requestAnimationFrame(frame); }
+
+  // ---------- UI ----------
+  function show(id) { ["menu", "themep", "setp", "howp"].forEach(function (i) { $(i).hidden = i !== id; }); }
+  $("play").addEventListener("click", function () { initAudio(); sfx("pick"); startLevel(save.level); });
+  $("themes").addEventListener("click", function () { initAudio(); show("themep"); drawThemes(); });
+  $("t-back").addEventListener("click", function () { show("menu"); });
+  $("settings").addEventListener("click", function () { initAudio(); show("setp"); refreshSet(); });
+  $("s-back").addEventListener("click", function () { show("menu"); });
+  $("how").addEventListener("click", function (e) { e.preventDefault(); show("howp"); });
+  $("how-ok").addEventListener("click", function () { show("menu"); });
+  $("h-menu").addEventListener("click", function () { showMenu(); });
+  $("b-re").addEventListener("click", function () { startLevel(G.L); });
+  $("b-hint").addEventListener("click", function () { if (state !== "play" || hints <= 0) return; var c = G.arrows.filter(function (a) { return a.st === "idle" && !rayBlocker(a); }); if (!c.length) return; hintA = c[Math.floor(Math.random() * c.length)]; hintT = 3; hints--; sfx("hint"); updHud(); });
+  $("w-next").addEventListener("click", function () { startLevel(save.level); });
+  $("w-menu").addEventListener("click", function () { G = null; showMenu(); });
+  $("w-share").addEventListener("click", function () { var t = "I just cleared level " + (save.level - 1) + " in ARROW KING ANISH! 👑🧠 Can you beat me? 👉 " + location.origin + "/"; window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank"); });
+  $("l-retry").addEventListener("click", function () { startLevel(G.L); });
+  $("l-menu").addEventListener("click", function () { showMenu(); });
+  function seg(id, v) { Array.prototype.forEach.call($(id).querySelectorAll("button"), function (b) { b.classList.toggle("on", b.dataset.v === v); }); }
+  function refreshSet() { seg("s-snd", save.mute ? "off" : "on"); seg("s-vib", save.vib ? "on" : "off"); }
+  $("s-snd").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; save.mute = b.dataset.v === "off"; persist(); refreshSet(); });
+  $("s-vib").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; save.vib = b.dataset.v === "on"; persist(); refreshSet(); });
+  $("s-reset").addEventListener("click", function () { if (confirm("Reset your level to 1? Coins and themes are kept.")) { save.level = 1; persist(); G = null; showMenu(); show("menu"); } });
+  function drawThemes() {
+    $("t-coins").textContent = "COINS: " + save.coins; var box = $("t-list"); box.textContent = "";
+    THEMES.forEach(function (t, i) {
+      var owned = save.owned.indexOf(i) >= 0, row = document.createElement("div"); row.className = "row"; var sw = document.createElement("div"); sw.className = "sw"; sw.style.background = t.bg; sw.style.borderColor = t.line; sw.style.color = t.line; sw.textContent = "➜";
+      var nm = document.createElement("div"); nm.style.flex = "1"; var b = document.createElement("b"); b.textContent = t.n; nm.appendChild(b); var bt = document.createElement("button"); bt.className = "m";
+      if (owned) { bt.textContent = save.theme === i ? "SELECTED" : "SELECT"; bt.disabled = save.theme === i; bt.addEventListener("click", function () { save.theme = i; persist(); sfx("pick"); drawThemes(); }); }
+      else { bt.textContent = "⭐ " + t.cost; bt.disabled = save.coins < t.cost; bt.addEventListener("click", function () { if (save.coins >= t.cost) { save.coins -= t.cost; save.owned.push(i); save.theme = i; persist(); sfx("pick"); drawThemes(); } else toast("Not enough coins"); }); }
+      row.appendChild(sw); row.appendChild(nm); row.appendChild(bt); box.appendChild(row);
+    });
+  }
+  window.__ak = { gen: gen, start: function (L) { startLevel(L || save.level); }, solve: function () { G.arrows.forEach(function (a) { if (a.st === "idle") { a.st = "moving"; a.v = 30; } }); }, state: function () { return state; }, G: function () { return G; }, tapFree: function () { var a = G.arrows.filter(function (x) { return x.st === "idle" && !rayBlocker(x); })[0]; if (!a) return null; var h = a.pts[0]; return [ox + (h[0] + 0.5) * cs, oy + (h[1] + 0.5) * cs]; }, tapBlocked: function () { var a = G.arrows.filter(function (x) { return x.st === "idle" && rayBlocker(x); })[0]; if (!a) return null; var h = a.pts[0]; return [ox + (h[0] + 0.5) * cs, oy + (h[1] + 0.5) * cs]; } };
+  layout(); showMenu(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
